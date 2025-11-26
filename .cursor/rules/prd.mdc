@@ -1,0 +1,251 @@
+---
+description:
+ListSmartAI
+Platform:
+
+iOS (iPhone/iPad) — built using SwiftUI Framework
+
+Overview:
+
+ListSmartAI is a modern grocery list management app that allows users to track purchases, compare item prices across multiple stores, and visualize historical spending data. It encourages cost-saving habits and brings community-driven price comparison insights. The app's data is stored in Firebase, enabling real-time syncing and collaboration. Multiple users can contribute to and view shared grocery lists, track live changes, and coordinate in real time.
+
+Goals:
+
+Help users track grocery shopping efficiently.
+
+Enable price comparisons based on shopping history.
+
+Leverage community data to help users find the best local prices.
+
+Deliver a polished, intuitive, and responsive SwiftUI-based user interface.
+
+Support collaborative shopping with live updates via Firebase.
+
+Use machine learning to simplify item completion.
+
+Core Features:
+
+1. User Authentication
+
+Sign in with Apple ID (via AuthenticationServices framework).
+
+2. Grocery List Management
+
+Create/delete/edit multiple grocery lists.
+
+In both My List and Future Buy tabs, users can add new items manually.
+
+The add item input will include autocomplete suggestions using a predefined set of common grocery items (e.g., milk, bread, eggs, rice, etc.) to make entry faster and easier.
+
+Each list is independent and tied to a store and session.
+
+Lists can be shared with and edited by multiple users in real time.
+
+Users can create sublists within a grocery list, specifically for future purchases.
+
+The current list view will be divided into two tabs:
+
+My List: items planned for the current shopping session.
+
+Future Buy: items saved for future shopping consideration.
+
+Users can load favorite items from the selected store directly into the "My List" tab for quicker planning.
+
+When a user taps on a grocery list, they are presented with two options:
+
+Start Shopping Session
+
+Edit List
+
+In edit mode, users can load items from the most recent shopping session for that specific store into the current list.
+
+3. Store Management
+
+Create/edit/delete store profiles (e.g., Walmart, Costco).
+
+Assign grocery lists to specific stores.
+
+Each store profile includes a list of favorite items frequently bought at that store, managed through the store edit screen.
+
+4. Shopping Session
+
+Start/stop a shopping session when entering/exiting a store.
+
+Timer or session tracker.
+
+5. Item Completion Options
+
+Mark items as done by:
+
+Clicking a photo (camera or image picker).
+
+Entering a price manually.
+
+Using Apple's Vision framework to recognize the item in the photo and automatically mark it as checked.
+
+6. Price Entry & Comparison
+
+On selecting an item:
+
+Input current price.
+
+Input price per unit (e.g., per lb, per kg, per item).
+
+Input quantity purchased.
+
+Automatically fetch historical price from the same user for that item across other stores.
+
+Automatically fetch historical price from the same user for that item across other stores.
+
+7. Community Price Data
+
+Fetch and show nearby prices entered by other users (anonymized, permission-based).
+
+City-based grouping of store price data.
+
+8. Finish Shopping Workflow
+
+User selects "Finish Shopping" button.
+
+App logs session and shows a summary.
+
+After session completion, the user will be prompted to move any unpurchased (pending) items into the "Future Buy" list for future planning.
+
+9. Post-Shopping Summary
+
+Display:
+
+Price comparison with past purchases.
+
+List of overpaid/saved items.
+
+Store-specific comparison (up to 4 recent stores).
+
+A "History" tab will display a log of all past shopping sessions, including date, time, store, and summary data.
+
+10. UI/UX
+
+Clean, minimalist design with SwiftUI.
+
+Smooth animations and transitions.
+
+Dark mode support.
+
+File Structure Hierarchy (Cursor IDE Friendly)
+
+SmartGroceryApp/
+├── Models/
+│   ├── User.swift
+│   ├── GroceryItem.swift
+│   ├── GroceryList.swift
+│   ├── Store.swift
+│   ├── ShoppingSession.swift
+│   └── PriceHistory.swift
+│
+├── Views/
+│   ├── AuthenticationView.swift
+│   ├── HomeView.swift
+│   ├── GroceryListView.swift
+│   ├── StoreListView.swift
+│   ├── ShoppingSessionView.swift
+│   ├── ItemDetailView.swift
+│   ├── PriceComparisonView.swift
+│   ├── SummaryView.swift
+│   ├── HistoryView.swift
+│   └── SettingsView.swift
+│
+├── ViewModels/
+│   ├── AuthViewModel.swift
+│   ├── GroceryListViewModel.swift
+│   ├── StoreViewModel.swift
+│   ├── SessionViewModel.swift
+│   ├── PriceComparisonViewModel.swift
+│   └── HistoryViewModel.swift
+│
+├── Services/
+│   ├── AuthService.swift
+│   ├── DatabaseService.swift
+│   ├── LocationService.swift
+│   ├── PriceAnalysisService.swift
+│   └── VisionService.swift
+│
+├── Resources/
+│   ├── Assets.xcassets
+│   └── Localizable.strings
+│
+├── Extensions/
+│   └── View+Modifiers.swift
+│
+├── Utilities/
+│   ├── Constants.swift
+│   └── Helpers.swift
+│
+├── SmartGroceryApp.swift
+└── Info.plist
+
+Future Enhancements (Post-MVP)
+
+AI-powered item suggestion based on past purchases.
+
+Real-time collaborative shopping.
+
+Budget tracker integration.
+
+Push notifications for item deals nearby.
+
+Dependencies:
+
+SwiftUI
+
+Combine
+
+Firebase (for real-time data sync and sharing)
+
+MapKit/CoreLocation (for nearby store data)
+
+AuthenticationServices (Apple Sign In)
+
+Vision framework (for image-based item recognition)
+
+CoreData or Realm (optional local persistence)
+
+Milestones:
+
+MVP Development – Lists, stores, sessions, and local comparisons.
+
+Cloud Sync – Enable Apple ID login and history storage via Firebase.
+
+Community Pricing – City-based price sharing.
+
+Image Recognition – Integrate Vision framework to recognize items.
+
+Polished UI & Animations – Final pass before release.
+
+Notes:
+
+Prioritize data privacy for community-shared prices.
+
+Ensure offline-first functionality.
+
+Keep UI modular and maintainable with MVVM architecture.
+
+Firebase enables live updates across shared grocery lists for multiple users.
+
+Vision framework enables automatic recognition of grocery items from user-taken photos.
+
+Sublist support allows users to manage current vs. future purchases within the same grocery list.
+
+Favorite items per store help users quickly add frequently purchased items to their list.
+
+Users can load favorite items into the current list view for fast list population.
+
+Users tapping on a grocery list can choose between starting a shopping session or editing the list.
+
+Post-session, pending items can be migrated to the Future Buy list.
+
+A dedicated History tab allows users to review all past sessions.
+
+In edit mode, users can quickly populate the list with items from the most recent session specific to the selected store.
+globs:
+alwaysApply: false
+---

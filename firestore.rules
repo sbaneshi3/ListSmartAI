@@ -1,0 +1,278 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ============================================
+    // HELPER FUNCTIONS
+    // ============================================
+    
+    // Check if user is authenticated
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    // Check if user owns the resource
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    
+    // Check if user is part of a household
+    function isHouseholdMember(householdId) {
+      return isSignedIn() && 
+             exists(/databases/$(database)/documents/households/$(householdId)) &&
+             get(/databases/$(database)/documents/households/$(householdId)).data.memberIds.hasAny([request.auth.uid]);
+    }
+    
+    // Check if user is household owner
+    function isHouseholdOwner(householdId) {
+      return isSignedIn() && 
+             exists(/databases/$(database)/documents/households/$(householdId)) &&
+             get(/databases/$(database)/documents/households/$(householdId)).data.ownerId == request.auth.uid;
+    }
+    
+    // Validate email format
+    function isValidEmail(email) {
+      return email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+    
+    // Rate limiting helper (basic - checks timestamp)
+    function notTooFrequent(lastUpdate, minSeconds) {
+      return request.time > lastUpdate + duration.value(minSeconds, 's');
+    }
+    
+    // ============================================
+    // USERS COLLECTION
+    // ============================================
+    
+    match /users/{userId} {
+      // Users can read their own data
+      allow read: if isOwner(userId);
+      
+      // Users can create their own account
+      allow create: if isSignedIn() && 
+                       request.auth.uid == userId &&
+                       request.resource.data.id == userId &&
+                       (request.resource.data.email == null || isValidEmail(request.resource.data.email));
+      
+      // Users can update their own data
+      allow update: if isOwner(userId) &&
+                       request.resource.data.id == userId &&
+                       // Prevent changing critical fields
+                       request.resource.data.id == resource.data.id;
+      
+      // Users can delete their own account
+      allow delete: if isOwner(userId);
+    }
+    
+    // ============================================
+    // HOUSEHOLDS COLLECTION
+    // ============================================
+    
+    match /households/{householdId} {
+      // Members can read household data
+      allow read: if isHouseholdMember(householdId);
+      
+      // Only authenticated users can create households
+      allow create: if isSignedIn() &&
+                       request.resource.data.ownerId == request.auth.uid &&
+                       request.resource.data.id == householdId &&
+                       request.resource.data.memberIds.size() >= 1 &&
+                       request.resource.data.inviteCode.size() == 6;
+      
+      // Only owner can update household
+      allow update: if isHouseholdOwner(householdId) &&
+                       // Prevent changing owner
+                       request.resource.data.ownerId == resource.data.ownerId &&
+                       request.resource.data.id == resource.data.id;
+      
+      // Only owner can delete household
+      allow delete: if isHouseholdOwner(householdId);
+    }
+    
+    // ============================================
+    // GROCERY LISTS COLLECTION
+    // ============================================
+    
+    match /groceryLists/{listId} {
+      // Read: Owner or household members (if shared)
+      allow read: if isSignedIn() && 
+                     (resource.data.userId == request.auth.uid ||
+                      (resource.data.keys().hasAny(['householdId']) && 
+                       resource.data.householdId != null && 
+                       resource.data.householdId != '' &&
+                       isHouseholdMember(resource.data.householdId)));
+      
+      // Create: Authenticated users can create their own lists
+      allow create: if isSignedIn() &&
+                       request.resource.data.userId == request.auth.uid &&
+                       request.resource.data.id == listId &&
+                       // Validate required fields
+                       request.resource.data.name is string &&
+                       request.resource.data.name.size() > 0 &&
+                       request.resource.data.name.size() <= 200;
+      
+      // Update: Owner or household members (with restrictions)
+      allow update: if isSignedIn() && 
+                       (resource.data.userId == request.auth.uid ||
+                        (resource.data.keys().hasAny(['householdId']) && 
+                         resource.data.householdId != null && 
+                         resource.data.householdId != '' &&
+                         isHouseholdMember(resource.data.householdId)));
+      
+      // Delete: Only owner
+      allow delete: if isSignedIn() && 
+                       isOwner(resource.data.userId);
+    }
+    
+    // ============================================
+    // STORES COLLECTION
+    // ============================================
+    
+    match /stores/{storeId} {
+      // Read: Only owner
+      allow read: if isSignedIn() && isOwner(resource.data.userId);
+      
+      // Create: Authenticated users
+      allow create: if isSignedIn() &&
+                       request.resource.data.userId == request.auth.uid &&
+                       request.resource.data.id == storeId &&
+                       request.resource.data.name is string &&
+                       request.resource.data.name.size() > 0 &&
+                       request.resource.data.name.size() <= 100;
+      
+      // Update: Only owner
+      allow update: if isSignedIn() && 
+                       isOwner(resource.data.userId) &&
+                       request.resource.data.userId == resource.data.userId &&
+                       request.resource.data.id == resource.data.id &&
+                       request.resource.data.name.size() > 0 &&
+                       request.resource.data.name.size() <= 100;
+      
+      // Delete: Only owner
+      allow delete: if isSignedIn() && isOwner(resource.data.userId);
+    }
+    
+    // ============================================
+    // MEAL PLANS COLLECTION
+    // ============================================
+    
+    match /mealPlans/{mealPlanId} {
+      // Read: Owner or household members (if shared)
+      allow read: if isSignedIn() && 
+                     (resource.data.userId == request.auth.uid ||
+                      (resource.data.keys().hasAny(['householdId']) && 
+                       resource.data.householdId != null && 
+                       resource.data.householdId != '' &&
+                       isHouseholdMember(resource.data.householdId)));
+      
+      // Create: Authenticated users
+      allow create: if isSignedIn() &&
+                       request.resource.data.userId == request.auth.uid &&
+                       request.resource.data.id == mealPlanId;
+      
+      // Update: Owner or household members
+      allow update: if isSignedIn() && 
+                       (resource.data.userId == request.auth.uid ||
+                        (resource.data.keys().hasAny(['householdId']) && 
+                         resource.data.householdId != null && 
+                         resource.data.householdId != '' &&
+                         isHouseholdMember(resource.data.householdId))) &&
+                       request.resource.data.userId == resource.data.userId &&
+                       request.resource.data.id == resource.data.id;
+      
+      // Delete: Only owner
+      allow delete: if isSignedIn() && isOwner(resource.data.userId);
+    }
+    
+    // ============================================
+    // SHOPPING SESSIONS COLLECTION
+    // ============================================
+    
+    match /shoppingSessions/{sessionId} {
+      // Read: Only owner
+      allow read: if isSignedIn() && isOwner(resource.data.userId);
+      
+      // Create: Authenticated users
+      allow create: if isSignedIn() &&
+                       request.resource.data.userId == request.auth.uid &&
+                       request.resource.data.id == sessionId;
+      
+      // Update: Only owner
+      allow update: if isSignedIn() && 
+                       isOwner(resource.data.userId) &&
+                       request.resource.data.userId == resource.data.userId &&
+                       request.resource.data.id == resource.data.id;
+      
+      // Delete: Only owner
+      allow delete: if isSignedIn() && isOwner(resource.data.userId);
+    }
+    
+    // ============================================
+    // FAVORITE RECIPES COLLECTION
+    // ============================================
+    
+    match /favoriteRecipes/{recipeId} {
+      // Read: Only owner
+      allow read: if isSignedIn() && isOwner(resource.data.userId);
+      
+      // Create: Authenticated users
+      allow create: if isSignedIn() &&
+                       request.resource.data.userId == request.auth.uid &&
+                       request.resource.data.id == recipeId;
+      
+      // Update: Only owner
+      allow update: if isSignedIn() && 
+                       isOwner(resource.data.userId) &&
+                       request.resource.data.userId == resource.data.userId;
+      
+      // Delete: Only owner
+      allow delete: if isSignedIn() && isOwner(resource.data.userId);
+    }
+    
+    // ============================================
+    // PRICE HISTORY COLLECTION
+    // ============================================
+    
+    match /priceHistory/{historyId} {
+      // Read: Any authenticated user (for community price comparison)
+      // Users can see all price history to compare prices across stores
+      // Also allow dev_user for development
+      allow read: if isSignedIn() || 
+                     (request.auth != null && request.auth.uid == "dev_user") ||
+                     (resource != null && resource.data.userId == "dev_user");
+      
+      // Create: Authenticated users can add their own price history
+      // Also allow dev_user for development
+      allow create: if (isSignedIn() &&
+                        request.resource.data.userId == request.auth.uid &&
+                        request.resource.data.id == historyId &&
+                        request.resource.data.itemName is string &&
+                        request.resource.data.itemName.size() > 0 &&
+                        request.resource.data.price is number &&
+                        request.resource.data.price >= 0) ||
+                       (request.resource.data.userId == "dev_user");
+      
+      // Update: Only owner can update their own price history
+      allow update: if (isSignedIn() && 
+                        isOwner(resource.data.userId) &&
+                        request.resource.data.userId == resource.data.userId &&
+                        request.resource.data.id == resource.data.id) ||
+                       (resource.data.userId == "dev_user");
+      
+      // Delete: Only owner can delete their own price history
+      allow delete: if (isSignedIn() && isOwner(resource.data.userId)) ||
+                       (resource.data.userId == "dev_user");
+    }
+    
+    // ============================================
+    // DEVELOPMENT MODE SUPPORT
+    // ============================================
+    
+    // Allow dev_user access for development/testing (without authentication)
+    match /{document=**} {
+      allow read, write: if (resource != null && resource.data.userId == "dev_user") ||
+                            (request.resource != null && request.resource.data.userId == "dev_user") ||
+                            (request.auth != null && request.auth.uid == "dev_user");
+    }
+  }
+}

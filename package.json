@@ -1,0 +1,21 @@
+{
+  "name": "listsmartai-firestore-tests",
+  "version": "1.0.0",
+  "description": "Firestore security rules tests for ListSmartAI",
+  "scripts": {
+    "test": "jest --testEnvironment=node",
+    "test:watch": "jest --watch --testEnvironment=node",
+    "emulator": "firebase emulators:start --only firestore",
+    "deploy:rules": "firebase deploy --only firestore:rules"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^3.0.0",
+    "jest": "^29.7.0"
+  },
+  "jest": {
+    "testMatch": [
+      "**/firestore-security-tests.js"
+    ],
+    "testTimeout": 10000
+  }
+}

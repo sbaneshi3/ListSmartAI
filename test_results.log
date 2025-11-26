@@ -1,0 +1,53 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -scheme ListSmartAI -destination "platform=iOS Simulator,name=iPhone 15" -enableCodeCoverage YES
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  Promises: https://github.com/google/promises.git @ 2.4.0
+  GoogleUtilities: https://github.com/google/GoogleUtilities.git @ 8.1.0
+  leveldb: https://github.com/firebase/leveldb.git @ 1.22.5
+  nanopb: https://github.com/firebase/nanopb.git @ 2.30910.0
+  abseil: https://github.com/google/abseil-cpp-binary.git @ 1.2024072200.0
+  GoogleAppMeasurement: https://github.com/google/GoogleAppMeasurement.git @ 11.15.0
+  GoogleAdsOnDeviceConversion: https://github.com/googleads/google-ads-on-device-conversion-ios-sdk @ 2.1.0
+  Firebase: https://github.com/firebase/firebase-ios-sdk @ 11.15.0
+  AppCheck: https://github.com/google/app-check.git @ 11.2.0
+  GTMSessionFetcher: https://github.com/google/gtm-session-fetcher.git @ 4.5.0
+  InteropForGoogle: https://github.com/google/interop-ios-for-google-sdks.git @ 101.0.0
+  gRPC: https://github.com/google/grpc-binary.git @ 1.69.0
+  SwiftProtobuf: https://github.com/apple/swift-protobuf.git @ 1.30.0
+  GoogleDataTransport: https://github.com/google/GoogleDataTransport.git @ 10.1.0
+
+2025-10-17 16:48:46.858 xcodebuild[26365:2071666] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2025-10-17 16:49:47.161 xcodebuild[26365:2071666] Writing error result bundle to /var/folders/mp/qn6bzzjd44n42z48c4vd9z_c0000gn/T/ResultBundle_2025-17-10_16-49-0047.xcresult
+xcodebuild: error: Unable to find a device matching the provided destination specifier:
+		{ platform:iOS Simulator, OS:latest, name:iPhone 15 }
+
+	The requested device could not be found because no available devices matched the request.
+
+	Available destinations for the "ListSmartAI" scheme:
+		{ platform:macOS, arch:arm64, variant:Designed for [iPad,iPhone], id:00008103-001614DA02BB001E, name:My Mac }
+		{ platform:iOS, arch:arm64, id:00008140-001A41600E3B001C, name:SB3 }
+		{ platform:iOS, id:dvtdevice-DVTiPhonePlaceholder-iphoneos:placeholder, name:Any iOS Device }
+		{ platform:iOS Simulator, id:dvtdevice-DVTiOSDeviceSimulatorPlaceholder-iphonesimulator:placeholder, name:Any iOS Simulator Device }
+		{ platform:iOS Simulator, arch:arm64, id:05A35834-A86A-4B8A-91AE-952F1C45B7B7, OS:26.0, name:iPad (A16) }
+		{ platform:iOS Simulator, arch:arm64, id:3AFD82BB-3F97-41BB-9521-B98CD87A8E74, OS:26.0, name:iPad Air 11-inch (M3) }
+		{ platform:iOS Simulator, arch:arm64, id:23765AF6-CAD4-4A1F-9A77-F241CFF8E36F, OS:26.0, name:iPad Air 13-inch (M3) }
+		{ platform:iOS Simulator, arch:arm64, id:2C537282-1BB6-4B17-92FE-9018BDEE531A, OS:26.0, name:iPad Pro 11-inch (M4) }
+		{ platform:iOS Simulator, arch:arm64, id:E9BB155D-C624-4C16-9E5F-885CFF79D785, OS:26.0, name:iPad Pro 13-inch (M4) }
+		{ platform:iOS Simulator, arch:arm64, id:61528087-23B3-4D71-88BD-5D8E96FF8F36, OS:26.0, name:iPad mini (A17 Pro) }
+		{ platform:iOS Simulator, arch:arm64, id:C58A378A-C84F-436D-A292-055017C79533, OS:18.5, name:iPhone 16 Pro }
+		{ platform:iOS Simulator, arch:x86_64, id:C58A378A-C84F-436D-A292-055017C79533, OS:18.5, name:iPhone 16 Pro }
+		{ platform:iOS Simulator, arch:arm64, id:07D0D66C-0D64-4F88-A797-1984A8FE00F8, OS:18.5, name:iPhone 16 Pro - Alice }
+		{ platform:iOS Simulator, arch:x86_64, id:07D0D66C-0D64-4F88-A797-1984A8FE00F8, OS:18.5, name:iPhone 16 Pro - Alice }
+		{ platform:iOS Simulator, arch:arm64, id:DCFF844C-334E-4946-B338-FF9ADA814586, OS:18.5, name:iPhone 16 Pro Max }
+		{ platform:iOS Simulator, arch:x86_64, id:DCFF844C-334E-4946-B338-FF9ADA814586, OS:18.5, name:iPhone 16 Pro Max }
+		{ platform:iOS Simulator, arch:arm64, id:A9ADF940-9396-4367-9A3A-FCDC0DF5ABD6, OS:18.5, name:iPhone 16 Pro Max - Bob }
+		{ platform:iOS Simulator, arch:x86_64, id:A9ADF940-9396-4367-9A3A-FCDC0DF5ABD6, OS:18.5, name:iPhone 16 Pro Max - Bob }
+		{ platform:iOS Simulator, arch:arm64, id:667D452B-1294-45F0-A0D9-FA737CB7116A, OS:26.0, name:iPhone 16e }
+		{ platform:iOS Simulator, arch:arm64, id:4062341C-56E7-44A0-900E-EAC8C2CAA4B4, OS:26.0, name:iPhone 17 }
+		{ platform:iOS Simulator, arch:arm64, id:DA907273-D37E-4FE3-BB73-4AB84AAC0850, OS:26.0, name:iPhone 17 Pro }
+		{ platform:iOS Simulator, arch:arm64, id:D23B65AD-7BE1-4537-8504-CE4C7224A692, OS:26.0, name:iPhone 17 Pro Max }
+		{ platform:iOS Simulator, arch:arm64, id:89BCC741-2065-486D-9566-7EEE6BB118B6, OS:26.0, name:iPhone Air }
